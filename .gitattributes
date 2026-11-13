@@ -1,0 +1,4 @@
+# Preserve exact bytes for published CSV research artifacts.
+# Python CSV writer uses CRLF, and SHA-256 release manifests cover raw bytes.
+results/week16_normal_verified_methods.csv -text
+results/week16_tang_matched_algorithms.csv -text
