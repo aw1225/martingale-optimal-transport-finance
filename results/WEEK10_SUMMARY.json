@@ -1,0 +1,27 @@
+{
+  "date": "2026-11-12",
+  "environment": {
+    "python": "3.13.5",
+    "numpy": "2.3.5",
+    "scipy": "1.17.0",
+    "processor": "",
+    "platform": "Linux-6.18.57-x86_64-with-glibc2.41",
+    "OPENBLAS_NUM_THREADS": "1"
+  },
+  "exact_mot": {
+    "lower": "7/96",
+    "upper": "1/8"
+  },
+  "exact_relaxed": {
+    "lower": "0",
+    "upper": "3/16",
+    "outer_lower": "-1/4",
+    "outer_upper": "7/16"
+  },
+  "benchmark": {
+    "configurations": 42,
+    "median_rows": 21,
+    "largest_grid": 32,
+    "repeats_per_configuration": 2
+  }
+}

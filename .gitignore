@@ -1,0 +1,16 @@
+__pycache__/
+.pytest_cache/
+*.py[cod]
+*.egg-info/
+.venv/
+.ipynb_checkpoints/
+.DS_Store
+# LaTeX build by-products (committed PDFs and .tex sources are retained)
+*.aux
+*.log
+*.out
+*.toc
+*.synctex.gz
+# OS / virtual environments
+.env
+.env.*

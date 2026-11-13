@@ -1,0 +1,21 @@
+{
+  "number_main_cases": 14,
+  "number_exact_control_cases": 7,
+  "max_primal_dual_gap": 1.1235457009206584e-13,
+  "maximum_marginal_residual": 5.551115123125783e-17,
+  "black_scholes_forward_start_price": 0.06481036782362976,
+  "black_scholes_cash_increment_price": 0.04806293871153564,
+  "exact_atm_single_start_robust_price": 0.09155487795562056,
+  "stress": {
+    "n_source": 16,
+    "n_target": 4,
+    "continuous_marginals": "identical lognormal",
+    "true_exact_continuous_robust_price": 0.0,
+    "min_discrete_convex_order_spread": -0.009458076783243508,
+    "exact_finite_mot_infeasible": true,
+    "relaxed_lp_feasible": true,
+    "delta": 0.045425118528091835,
+    "outer_lower": -0.03727992216759992,
+    "outer_upper": 0.1268674450001795
+  }
+}

@@ -1,0 +1,40 @@
+name: Numerical and certificate validation
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      full_certificates:
+        description: 'Run expensive historical rational checks'
+        required: false
+        type: boolean
+        default: false
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ['3.11', '3.12']
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: 'pip'
+          cache-dependency-path: pyproject.toml
+      - run: python -m pip install -e '.[dev]'
+      - run: python -m pytest -q
+      - run: python scripts/verify_release_manifest.py
+      - run: python -O -S scripts/verify_week16_certificates.py
+      - name: Historical exact checks (manual only)
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.full_certificates }}
+        run: |
+          python -O -S scripts/verify_week11_certificates.py
+          python -O -S scripts/verify_week12_certificates.py
+          python -O -S scripts/verify_week13_certificates.py
+          python -O -S scripts/verify_week14_certificates.py

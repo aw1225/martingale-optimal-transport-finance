@@ -1,0 +1,15 @@
+{
+  "case": "X = Y, unequal quantile bin counts 16 and 4",
+  "true_continuous_robust_lower": 0.0,
+  "true_continuous_robust_upper": 0.0,
+  "old_outer": [
+    -0.03727992216759992,
+    0.1268674450001795
+  ],
+  "lifted_outer": [
+    -0.03727992216749992,
+    0.11526490759292277
+  ],
+  "old_width": 0.16414736716777942,
+  "lifted_width": 0.1525448297604227
+}

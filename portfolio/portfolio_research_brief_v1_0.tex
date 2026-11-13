@@ -1,0 +1,76 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[margin=18mm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,graphicx,xcolor,hyperref,microtype,multicol}
+\definecolor{ink}{HTML}{15314D}
+\definecolor{muted}{HTML}{5E7182}
+\hypersetup{colorlinks=true,urlcolor=ink,linkcolor=ink}
+\pagestyle{empty}
+\newcommand{\sectionline}[1]{\vspace{0.8em}{\large\bfseries\color{ink}#1}\par\vspace{0.25em}\hrule\vspace{0.45em}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\begin{document}
+{\sffamily\fontsize{18}{21}\selectfont\bfseries\color{ink} Martingale Optimal Transport for Robust Derivative Pricing}\par
+{\sffamily\color{muted} Entropic Algorithms $\cdot$ Verified Continuous Price Enclosures $\cdot$ Reproducible Computation}\par
+\vspace{2mm}{\footnotesize\color{muted} Independent computational-finance research portfolio $\mid$ Version 1.0 $\mid$ 13 November 2026}
+
+\sectionline{The financial problem}
+With vanilla option prices fixing discounted one-date marginals $X\sim\mu$ and $Y\sim\nu$, the dependence of prices at two maturities is generally unknown. Absence of arbitrage constrains that dependence through $\mathbb E[Y\mid X]=X$. For an exotic payoff $\Phi$, the robust interval is
+\[
+\underbrace{\inf_{\pi\in\mathcal M(\mu,\nu)}\mathbb E_\pi[\Phi(X,Y)]}_{\text{model-independent lower price}}
+\leq P \leq
+\underbrace{\sup_{\pi\in\mathcal M(\mu,\nu)}\mathbb E_\pi[\Phi(X,Y)]}_{\text{model-independent upper price}}.
+\]
+The goal is to understand and compute this uncertainty interval, while explicitly controlling discretisation, entropy and optimisation error. The model-specific Black--Scholes or Bachelier price is one point within the ideal same-marginal robust interval; it need not coincide with an extremum.
+
+\sectionline{Research components}
+\begin{tabular}{@{}p{0.27\linewidth}p{0.69\linewidth}@{}}
+\textbf{Financial theory} & Convex order, primal/dual martingale transport, semi-static subhedging and superhedging.\\[4pt]
+\textbf{Numerical methods} & Entropic duals, Newton--CG, L-BFGS, alternating Sinkhorn--Newton, exploratory sparse full-Newton.\\[4pt]
+\textbf{Continuous models} & Martingale-preserving quantisation; relaxed projected martingale constraints; lifted moment capacities and columnwise error budgets.\\[4pt]
+\textbf{Verification} & Rationally bounded Gaussian inputs; exact-fraction weak-dual checks; deliberately corrupted certificate tests; complete regression suite.\\
+\end{tabular}
+
+\sectionline{Results that can be defended}
+\textbf{Exact finite-state certificate.} For $\Phi=(Y-X-1/4)^+$, rational primal and dual witnesses agree: $\underline P=7/96\approx0.0729167$ and $\overline P=1/8=0.125$.
+
+\textbf{Continuous lognormal outer certificate.} For the 32$\times$32 projected Black--Scholes marginals and $\Phi=(Y-X-0.04)^+$, the lifted-cellwise construction gives the conservative outward-rounded interval
+\[
+\boxed{[0.030885530,\ 0.098626158]}.
+\]
+\begin{center}
+\includegraphics[width=.56\linewidth,height=39mm,keepaspectratio]{../results/week11_verified_outer_bounds.png}
+\end{center}
+{\footnotesize\color{muted} The continuous interval encloses unknown robust prices; its endpoints are \emph{not} known to be optimal. The marginal inputs and derivative payoffs are synthetic, not live exchange quotes.}
+
+\vfill
+{\footnotesize\color{muted} Full derivations, numerical results, rational witnesses and runnable verification code are supplied in the companion 28-page report and repository.}
+\newpage
+{\sffamily\fontsize{15}{18}\selectfont\bfseries\color{ink} Numerical Evidence and Scientific Boundaries}\par\vspace{1mm}
+\sectionline{Two families of verified continuous-price intervals}
+\begin{minipage}[t]{.49\linewidth}
+\textbf{Lognormal / Black--Scholes marginals}\par
+\includegraphics[width=\linewidth]{../results/week12_verified_width_comparison.png}\par
+{\footnotesize Lifted terminal-bin constraints improve the rigorously justified global outer enclosures on all six tested grids.}
+\end{minipage}\hfill
+\begin{minipage}[t]{.49\linewidth}
+\textbf{Normal / Bachelier marginals}\par
+\includegraphics[width=\linewidth]{../results/week16_verified_normal_comparison.png}\par
+{\footnotesize The cellwise $L^1$ formulation improves the lifted method, but the incremental gain can be small.}
+\end{minipage}
+
+\sectionline{Computational validation}
+The numerical study separates (i) feasibility residuals, (ii) entropy approximation bias, (iii) finite-grid/continuous projection error and (iv) rounding/dual-verification error. The complete original regression suite passed \textbf{335 tests}. The exact-rational certificate scripts can be checked with \texttt{python -O -S}, without NumPy or SciPy imports.
+
+Important negative results are preserved: smaller entropy coefficients increase solver work; more lifted constraints can improve the interval at higher LP cost; variable elimination creates fill-in; aggressive sparse-Hessian truncation sometimes stalls. Comparison with Tang et al.'s published 800-state timings remains outside the reproduced scope.
+
+\sectionline{What makes this a computational-maths project}
+The chain is explicit: \textbf{martingale model $\rightarrow$ primal/dual derivation $\rightarrow$ discretisation $\rightarrow$ numerical method $\rightarrow$ convergence and conditioning diagnostics $\rightarrow$ independently checked financial interval}. The report documents rigorous assumptions and prior-art boundaries rather than claiming a new theorem or algorithm.
+
+\sectionline{Selected literature and limitations}
+{\footnotesize Beiglb\"ock, Henry-Labord\`ere \& Penkner (2013); Guo \& Ob\l{}\'oj (2019); De March (2018); Tang et al. (2026); Engstr\"om, K\"allblad \& Karlsson (2025). The portfolio report provides full references.}
+
+{\footnotesize\textbf{Scope limit:} the continuous enclosures are conservative, subject to correct derivations and exact verifier implementations; external proof scrutiny is pending, and there is no licensed market-data calibration or profitability claim. No institutional sponsorship or peer-reviewed publication is implied.}
+
+\vfill
+{\footnotesize\color{muted} Portfolio release candidate v1.0 $\mid$ Full report: \texttt{paper/portfolio\_research\_report\_v1\_0.pdf} $\mid$ Reproduction: \texttt{REPRODUCE.md}}
+\end{document}

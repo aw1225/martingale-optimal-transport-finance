@@ -1,0 +1,488 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=25mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,graphicx,hyperref,mathtools,xcolor}
+\hypersetup{colorlinks=true,linkcolor=black,urlcolor=blue!65!black,citecolor=blue!65!black}
+\usepackage{microtype}
+\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}{Lemma}
+\newtheorem{remark}{Remark}
+\newcommand{\E}{\mathbb E}
+\newcommand{\M}{\mathcal M}
+\newcommand{\KL}{\mathrm{KL}}
+\newcommand{\R}{\mathbb R}
+\title{\bfseries Auditable Numerical Enclosures for Two-Marginal Martingale Transport:\\Rational Certificates for Lognormal and Bachelier Marginals, and a Literature Audit}
+\author{Independent Computational Financial Mathematics Research\\\small Working note v0.14 --- 12 November 2026}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+Martingale optimal transport (MOT) bounds derivative prices given risk-neutral marginal distributions without selecting a unique stochastic dependence model. We combine a computational entropic-MOT research programme with relaxed finite-dimensional pricing LPs. Exact-rational primal--dual certificates validate a finite-state example and demonstrate how independent quantisation can invalidate the exact martingale property. Our verification programme constructs an auditable \emph{continuous-lognormal outer price enclosure}: rigorously enclosed normal quantiles and truncated lognormal moments provide rational quantisation-error budgets, and exact-rational dual multipliers provide weak-duality pricing inequalities. The floating-point LP acts only as a candidate generator. For a normalized Black--Scholes cash-increment option, the $32\times32$ grid gives a global outward-rounded continuous-MOT outer interval $[0.029382856,0.104329547]$. A certified lifted relaxation improves it to $[0.030765802,0.099092022]$ (8.83\% narrower). We additionally verify a columnwise absolute-error relaxation, tightening the certified outer interval to $[0.030885530,0.098626158]$ at 32 bins. Structural LP experiments show that eliminating residual variables adds matrix fill-in without systematic speed gains. An additional Week 14 experiment certifies normal/Bachelier marginals and call portfolios, including a butterfly with a payoff-aware affine-control quantisation bound. A source-by-source audit establishes De March (2018) as essential prior art for entropic Newton martingale OT, and clarifies the smoothness hypotheses needed for published rate theorems. We claim neither a new MOT theorem nor exact optimal continuous-price endpoints; the numerical certificates are conditional on the supplied mathematical derivation and arithmetic-checker implementation.
+\end{abstract}
+
+\section{Financial and mathematical setting}
+Let $X=S_{T_1}$ and $Y=S_{T_2}$ be discounted asset values at maturities $T_1<T_2$ under an admissible risk-neutral law. Market vanilla prices constrain their marginal distributions $\mu,\nu$. The relevant admissible set is
+\begin{equation}
+\M(\mu,\nu)=\big\{\pi\in\Pi(\mu,\nu):\E_\pi[Y\mid X]=X\big\}.
+\end{equation}
+For an integrable exotic payoff $\Phi(X,Y)$, model-independent lower and upper prices are
+\begin{equation}
+\underline P=\inf_{\pi\in\M(\mu,\nu)}\E_\pi\Phi,
+\qquad \overline P=\sup_{\pi\in\M(\mu,\nu)}\E_\pi\Phi.
+\label{eq:mot}
+\end{equation}
+The martingale restriction implies convex order $\mu\preceq_{cx}\nu$; this is an additional structural requirement beyond ordinary transport. The foundational numerical relaxation and convergence analysis is due to Guo and Ob\l{}\'oj~\cite{guo19}. The preceding stages of this project implemented finite-grid LPs, entropic dual optimisation and Newton--Krylov solves, lognormal quantisation, and continuum outer relaxations. The present note focuses on the verification and formulation questions that remain.
+
+\section{Finite-state primal, dual, and exact rational certificates}
+For source atoms $(x_i,\mu_i)$ and terminal atoms $(y_j,\nu_j)$, let $\pi_{ij}\ge0$ be the probability mass on a pair. The discrete MOT problem has the linear constraints
+\begin{equation}
+\sum_j\pi_{ij}=\mu_i,\qquad \sum_i\pi_{ij}=\nu_j,\qquad
+\sum_j(y_j-x_i)\pi_{ij}=0\quad\forall i.
+\label{eq:constraints}
+\end{equation}
+Writing $s=+1$ for lower pricing and $s=-1$ for upper pricing, solve the signed minimisation $\min\sum_{ij}s\Phi_{ij}\pi_{ij}$. The corresponding semi-static dual is
+\begin{equation}
+\begin{split}
+\max_{a,b,h}\;&\sum_i\mu_i a_i+\sum_j\nu_j b_j,\\
+\mathrm{s.t.}\;&a_i+b_j+h_i(y_j-x_i)\le s\Phi_{ij}\qquad\forall(i,j).
+\end{split}
+\label{eq:dual}
+\end{equation}
+The dual has the familiar static/dynamic hedging interpretation: $a$ and $b$ specify payoffs depending on a single maturity, and $h_i$ specifies a stock position between dates.
+
+\begin{proposition}[Finite rational certificate]
+Suppose $x,y,\mu,\nu,\Phi$ and candidate $\pi,a,b,h$ have rational entries. If $\pi$ satisfies \eqref{eq:constraints} and $\pi\ge0$, the dual satisfies \eqref{eq:dual}, and both signed objectives agree as rational numbers, then both are optimal for their finite LP.
+\end{proposition}
+\begin{proof}
+For any feasible $\pi$ and dual triple, multiply the inequality in \eqref{eq:dual} by $\pi_{ij}$ and sum. The row, column, and martingale constraints yield
+$\sum_i\mu_i a_i+\sum_j\nu_j b_j\le\sum_{ij}s\Phi_{ij}\pi_{ij}$. Equality at the proposed candidates proves mutual optimality by weak duality. Fraction arithmetic makes this equality and every constraint check exact.
+\end{proof}
+
+We use $x=(1/2,1,3/2)$ with masses $(1/4,1/2,1/4)$ and $y=(0,1/2,1,3/2,2)$ with masses $(1/8,1/4,1/4,1/4,1/8)$. The payoff is $\Phi(x,y)=(y-x-1/4)^+$. Exact primal and semi-static dual certificates yield
+\begin{equation}
+\boxed{\underline P=\frac7{96},\qquad\overline P=\frac18.}
+\end{equation}
+The algorithm uses a conventional floating-point LP only to \emph{propose} a solution. It then rationalises the candidate, constructs a rational dual adjustment, and checks all constraints and objective equality again using Python's \texttt{fractions.Fraction}. Candidate discovery is not an exact solver; exact verification is what supplies the finite-state proof. The complete matrices and multipliers are distributed with the software.
+
+\section{Why independent marginal quantisation is dangerous}
+Let the original martingale satisfy $Y=X$ and take the four values $0,1,2,3$, each with probability $1/4$. Retain four atoms for the earlier marginal, but quantise the later marginal into the barycentres $1/2,5/2$, each with probability $1/2$. The parent martingale remains perfectly admissible but the two quantised marginals no longer satisfy convex order. Indeed, with $K=1/2$,
+\begin{equation}
+\E[(X-K)^+]=\frac98>1=\E[(q(Y)-K)^+].
+\end{equation}
+Thus an exact discrete martingale between the \emph{quantised} marginals cannot exist.
+
+For separate barycentric quantisers $q_X,q_Y$, write $e_Y=\E|Y-q_Y(Y)|$. Any parent martingale projects to a discrete coupling $\gamma$ with row-drifts $m_i=\sum_j(y_j-x_i)\gamma_{ij}$ obeying
+\begin{equation}
+\sum_i|m_i|\le e_Y.\label{eq:relax}
+\end{equation}
+To see this, use the martingale condition and the conditional-mean property of $q_X$ to obtain $m_i=\E[(q_Y(Y)-Y)\mathbf1_{X\in A_i}]$, then sum absolute values over the disjoint source bins. The relaxed LP using \eqref{eq:relax} is therefore a valid outer approximation even when exact discrete MOT fails.
+
+The exact-rational relaxed LP for the payoff $(Y-X-1/2)^+$ yields finite lower and upper prices $0$ and $3/16$. The sharp projection allowance derived below is $e_Y/2=1/4$, so the projected parent price is enclosed by $[-1/4,7/16]$. Since the parent model satisfies $X=Y$, its true payoff price is exactly zero. We verify both relaxed LP extrema using rational primal and dual witnesses.
+
+\section{An analytical call-payoff projection allowance}
+Let $Z=Y-kX-K$ and $Z_n=q_Y(Y)-kq_X(X)-K$, with $k\ge0$. Barycentric quantisation preserves marginal means, so $\E[Z]=\E[Z_n]$. From $z^+=(z+|z|)/2$ we obtain
+\begin{equation}
+\begin{split}
+\left|\E Z^+-\E Z_n^+\right|
+&=\frac12\left|\E|Z|-\E|Z_n|\right|\\
+&\le\frac12\E|Z-Z_n|\\
+&\le\frac12\big(e_Y+k e_X\big),
+\end{split}
+\label{eq:buffer}
+\end{equation}
+where $e_X=\E|X-q_X(X)|$. Unlike the usual coordinatewise Lipschitz allowance $e_Y+ke_X$, the right side is half as large. This identity is elementary; no novelty claim is made. It applies to arbitrary couplings of these marginals, even without martingality.
+
+Combining \eqref{eq:relax}, \eqref{eq:buffer} and the minima/maxima of a relaxed finite LP gives outer continuous-market pricing inequalities \emph{in exact arithmetic}. A numerical solver's approximate dual multipliers are not enough for a formally certified floating-point interval unless errors in all matrix coefficients are rigorously enclosed.
+
+\section{Lifted terminal-cell moments and structural simplification}
+For terminal quantisation bin $B_j$, define
+\begin{equation}
+ e_{ij}=\E[(y_j-Y)\mathbf1_{\{X\in A_i,Y\in B_j\}}].
+\end{equation}
+The identities $\sum_i e_{ij}=0$ and $\sum_j e_{ij}=m_i$ preserve information that a global $\ell^1$ budget otherwise discards. Further cellwise upper and lower envelopes follow from assigning a given amount of mass to the lowest/highest values in each terminal quantile bin. Linear tangents of these concave capacities yield valid outer inequalities. This is the lifted construction introduced in Week 8, with cut-placement experiments in Week 9.
+
+For $n$ source bins and $m$ terminal bins, the last source-indexed residual per column is determined by the others:
+\begin{equation}
+ e_{n,j}=-\sum_{i=1}^{n-1}e_{ij}.
+\end{equation}
+With matching discrete means, $\sum_i m_i=0$, so the last source drift equality follows from the first $n-1$ drift equations and the terminal-bin identities. One terminal marginal mass equality is also redundant. This yields an \emph{algebraically equivalent} reduced LP. However, substituting $e_{n,j}$ into its bounds and tangent constraints produces dense sums of the retained residual variables. Smaller dimension is not synonymous with a sparser or faster LP.
+
+\section{Computational experiments}
+The benchmark uses lognormal barycentric quantisations with $S_0=1$, $\sigma=0.23$, $T_1=0.5$, $T_2=1$, and cash-increment payoff $\Phi=(Y-X-0.04)^+$. The original, equality-reduced and residual-eliminated LPs share the same financial objective and outer projection allowance. Each matrix is assembled once for both pricing directions. Two timing repetitions were made per size/tangent/variant configuration, with NumPy 2.3.5, SciPy 1.17.0 and one BLAS thread.
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{@{}lrrr@{}}\toprule
+Grid / tangent policy & Full (s) & Drop equations (s) & Eliminate residuals (s)\\\midrule
+$8\times8$, one cut & 0.00956 & 0.00689 & 0.00816\\
+$16\times16$, one cut & 0.03865 & 0.03499 & 0.04017\\
+$24\times24$, one cut & 0.13989 & 0.13999 & 0.14810\\
+$32\times32$, one cut & 0.48404 & 0.48082 & 0.50345\\
+$24\times24$, three cuts & 0.30079 & 0.26135 & 0.28157\\\bottomrule
+\end{tabular}
+\caption{Median assembly plus two-solve time, with only two repetitions. Values are machine- and solver-specific and must not be interpreted as general timing guarantees.}\label{tab:timing}
+\end{table}
+
+At $32\times32$ with one mass-adapted tangent, the full LP contains 2,080 variables and 6,240 nonzeros in its inequality matrix; the residual-eliminated LP contains 2,048 variables but 10,144 inequality nonzeros (an increase of approximately $62.6\%$). Both return the same continuous outer price interval to numerical accuracy. The maximum original equality residual in the 42 configurations is about $2.56\cdot10^{-15}$, the maximum original inequality violation is about $9.37\cdot10^{-17}$, and the largest \emph{numerically corrected} signed duality gap is about $9.82\cdot10^{-15}$. Such diagnostics are not proofs about rounded lognormal coefficients.
+
+\begin{figure}[ht]\centering
+\includegraphics[width=0.84\linewidth]{../results/week10_lp_structure_runtime.png}
+\caption{Sparse lifted LP variants versus state-grid resolution, one-cut policy. The reduced-variable formulation does not provide a consistent runtime improvement in these tests.}
+\end{figure}
+
+\begin{figure}[ht]\centering
+\includegraphics[width=0.84\linewidth]{../results/week10_constraint_fill.png}
+\caption{Eliminating last-row terminal errors increases the number of nonzeros in the lifted inequality matrix.}
+\end{figure}
+
+
+\section{Certified outer prices for continuous lognormal marginals}
+The Week 10 rational test case certifies an exact \emph{finite} optimisation problem. Here we construct machine-checkable prices for a continuous-marginal problem. Take the discounted Black--Scholes martingale
+\[
+ S_t=\exp\!\left(\tfrac14 W_t-\tfrac1{32}t\right),\quad S_0=1,
+ \qquad T_1=\tfrac14,\ T_2=1,
+\]
+with $X=S_{T_1},Y=S_{T_2}$ and payoff $\Phi=(Y-X-1/25)^+$. The lognormal parameters are exactly $v_1=1/8$ and $v_2=1/4$. In particular, $\E X=\E Y=1$ and a martingale coupling exists.
+
+\subsection{Rationally enclosed Gaussian coefficients}
+The quantisation of $S=\exp(vZ-v^2/2)$ uses equal-probability normal bins $(z_i,z_{i+1}]$ and true conditional means
+\[
+ x_i=n\big[\Phi_{\rm N}(z_{i+1}-v)-\Phi_{\rm N}(z_i-v)\big].
+\]
+The code encloses $\pi$ by Machin's arctangent identity with alternating-series remainders, and encloses $\Phi_{\rm N}(z)$ by integrating the alternating power series for $\exp(-z^2/2)$ and bounding the absolute remainder. Exact integer-square-root brackets enclose the normalising factor. Rational bisection then encloses the normal quantiles $z_i$; the terminal-bin first moments follow from $\E[S\mathbf1_{Z\le z}]=\Phi_{\rm N}(z-v)$. The source/target nodes $x_i',y_j'$ are rational decimal approximations, with proved rational radii $d_i\ge|x_i-x_i'|$.
+
+To bound absolute quantisation errors directly, each bin is divided at the price-crossing threshold $z^*$ satisfying $\exp(vz^*-v^2/2)=x_i'$. Its conditional absolute moment has the exact expression
+\[
+ \E[|S-x_i'|\mathbf1_{z_i<Z\le z_{i+1}}]
+ =x_i'\big(2\Phi_{\rm N}(z^*)-i/n-(i+1)/n\big)
+ +\Phi_{\rm N}(z_i-v)+\Phi_{\rm N}(z_{i+1}-v)-2\Phi_{\rm N}(z^*-v).
+\]
+Every term is enclosed using rational interval computations, and the resulting upper budgets $e_X',e_Y'$ are rounded \emph{upwards}. This is an explicit alternative to relying on uncontrolled floating-point evaluations of CDF, inverse CDF, logarithm or quantile moments.
+
+\subsection{Rational relaxed LP and exact weak-dual certification}
+For every continuous martingale coupling, project $X,Y$ to the rational quantisers. The rowwise signed martingale errors $m_i$ obey
+\begin{equation}\label{eq:delta11}
+ \sum_i|m_i|\le \delta:=e_Y'+\frac1n\sum_i d_i.
+\end{equation}
+The extra radii are essential: rounded source-bin means are not exactly barycentric. Let $Z=Y-kX-K$, $Z'=q_Y'(Y)-kq_X'(X)-K$, with $k\ge0$, and define
+\[
+ \Delta_m=\big(1-\tfrac1m\sum_j y_j'\big)-k\big(1-\tfrac1n\sum_i x_i'\big).
+\]
+The positive-part identity and triangular inequality imply the \emph{continuous payoff projection allowance}
+\begin{equation}\label{eq:allow11}
+ \left|\E Z^+-\E (Z')^+\right|
+ \le A:=\tfrac12\big(k e_X'+e_Y'+|\Delta_m|\big).
+\end{equation}
+Unlike exact barycentric quantisation, rationally rounded nodes can have a nonzero mean mismatch, so the $|\Delta_m|/2$ term cannot be discarded.
+
+For each signed relaxed LP (sign $s=+1$ for the lower price and $s=-1$ for the upper), let $z_i\ge0$ denote the rowwise martingale slack. The linear inequalities are $-z_i\le m_i\le z_i$, $\sum_i z_i\le\delta$. A proposed dual consists of equality multipliers $\lambda_i,\beta_j$ and inequalities $\eta_i^+,\eta_i^-,\eta_B\le0$. The full dual feasibility conditions are
+\[
+ \lambda_i+\beta_j+(\eta_i^+-\eta_i^-)(y_j'-x_i')\le s\Phi_{ij},
+ \qquad -\eta_i^+-\eta_i^-+\eta_B\le0.
+\]
+The exactly rational weak-dual objective is
+\[
+ D_s=\frac1n\sum_i\lambda_i+\frac1m\sum_j\beta_j+\delta\eta_B.
+\]
+The implementation first obtains dual candidates from HiGHS but then rationalises them, repairs any constraint violations \emph{exactly}, and verifies all the inequalities and $D_s$ in \texttt{fractions.Fraction}. Weak duality and the projection bounds give
+\begin{equation}\label{eq:cert11}
+ \boxed{\max(0,D_+-A)\le \underline P\le\overline P\le-D_-+A.}
+\end{equation}
+The nonnegativity improvement uses $\Phi\ge0$. No approximate primal solution or claimed optimisation stopping tolerance is required for the correctness of \eqref{eq:cert11}.
+
+\subsection{Measured continuous-price outer intervals}
+\begin{table}[ht]\centering\small
+\begin{tabular}{@{}rrr@{}}\toprule
+Quantile grid & Verified lower (9 d.p.) & Verified upper (9 d.p.)\\\midrule
+$4\times4$ & 0.000000000 & 0.153772858\\
+$8\times8$ & 0.009907687 & 0.131745630\\
+$12\times12$ & 0.016928893 & 0.121254127\\
+$16\times16$ & 0.021861086 & 0.115094700\\
+$24\times24$ & 0.026589715 & 0.108199393\\
+$32\times32$ & 0.029382856 & 0.104329547\\\bottomrule
+\end{tabular}
+\caption{Rationally verified outer enclosures for the unknown continuous-marginal MOT prices of $(Y-X-0.04)^+$. Decimal endpoints are rounded \emph{outwards} to nine places; each exact rational endpoint and its verification data are distributed with the code.}
+\end{table}
+
+\begin{figure}[ht]\centering
+ \includegraphics[width=.83\linewidth]{../results/week11_verified_outer_bounds.png}
+ \caption{Verified continuum outer bounds (not necessarily the optimal price endpoints) versus equal-quantile resolution.}
+\end{figure}
+The independent numerical Black--Scholes model price is approximately $0.069383594$ and belongs to every reported interval. This quadrature is a separate financial smoke test, not a component of the certificate. The limiting model-independent interval may have nonzero width; decreasing outer width is not proof of a continuous optimal-bound convergence \emph{rate}.
+
+\subsection{Arithmetic verification and scientific limits}
+The proof checker is deliberately separate from the optimiser: 
+\texttt{python -S} with the Week 11 standalone verification script runs using only the Python standard library, recomputes the Gaussian enclosures and rational budgets, checks all LP dual inequalities and reproduces the outward-rounded price intervals. It detects deliberately corrupted dual inputs in tests. The mathematical result is auditable conditional on the formulae and implementation; it is not a mechanically proved theorem in a proof assistant. This paragraph describes the historical Week 11 baseline only; the verified lifted formulation was added in Week 12 and strengthened by columnwise error budgets in Week 13.
+
+
+\section{Verified lifted enclosures with rounded lognormal barycentres}
+The preceding rational certificate verifies the \emph{global} martingale-relaxation LP. We now combine it with terminal-quantile capacity constraints, retaining exact-rational coefficient verification. An essential complication is that the verified nodes are \emph{rounded rational approximations}, unlike the exact barycentres assumed in the earlier floating-point lifted formulation.
+
+Let $a_i=\E[X\mid A_i]$ and $b_j=\E[Y\mid B_j]$ be the exact barycentres, and let rational $x_i,y_j$ satisfy $|x_i-a_i|\le d_i^X$, $|y_j-b_j|\le d_j^Y$. Given any continuous martingale coupling, project it onto quantile cells and define
+\begin{equation}
+\gamma_{ij}=\mathbb{P}(X\in A_i,Y\in B_j),\qquad
+w_{ij}=\E[(y_j-Y)\mathbf 1_{A_i\cap B_j}].
+\end{equation}
+The correct projected identities are
+\begin{align}
+\sum_i w_{ij}&=\nu_j(y_j-b_j),\\
+\sum_j w_{ij}-\sum_j(y_j-x_i)\gamma_{ij}
+  &=\mu_i(x_i-a_i).
+\end{align}
+Hence the valid rational inequalities are
+\begin{equation}
+\left|\sum_i w_{ij}\right|\le\nu_j d_j^Y,\qquad
+\left|\sum_jw_{ij}-\sum_j(y_j-x_i)\gamma_{ij}\right|\le\mu_i d_i^X.
+\label{eq:roundedresiduals}
+\end{equation}
+\emph{Using the old exact equalities would exclude possible continuous martingales.} The original global $\ell^1$ martingale budget is retained.
+
+For terminal equiprobability quantile cell $B_j=[\ell_j,r_j]$ in rank space, write its quantile function as $Q(u)=\exp(v\Phi_N^{-1}(u)-v^2/2)$, where $\Phi_N$ is the standard normal CDF. For cell mass $a\in[0,1/m]$, define the extremal signed residual capacities
+\begin{equation}
+U_j(a)=y_ja-\int_{\ell_j}^{\ell_j+a}Q(u)\,du,
+\quad
+L_j(a)=y_ja-\int_{r_j-a}^{r_j}Q(u)\,du.
+\end{equation}
+Rearrangement gives $L_j(\gamma_{ij})\le w_{ij}\le U_j(\gamma_{ij})$. The upper capacity is concave and the lower capacity convex. For any anchor $a_0$, their tangents yield valid linear outer cuts. The truncated-lognormal primitive is
+\begin{equation}
+M(p)=\int_0^p Q(u)\,du=\Phi_N(\Phi_N^{-1}(p)-v).
+\end{equation}
+We enclose $M$, its endpoint quantiles, tangent values and slopes by exact-rational Gaussian series bounds; a final rational slope approximation is compensated by a worst-case intercept enlargement over $a\in[0,1/m]$. This constructs an all-rational lifted LP containing every projected continuous martingale.
+
+\begin{proposition}[Exact weak-dual envelope for the rational lifted LP]
+Let $v=(\gamma,w,z)$ satisfy exact rational mass equalities $Ev=b$, lifted inequalities $Av\le d$, and known bounds $\gamma\ge0$, $\sum\gamma=1$, $|w_{ij}|\le e_Y$, $z\ge0$, $\sum z\le\Delta$. Given any rational equality multipliers $\lambda$ and rational inequality multipliers $\eta\le0$, define $r=c-E^\top\lambda-A^\top\eta$. Then for every feasible $v$,
+\begin{equation}
+ c^\top v\ge\lambda^\top b+\eta^\top d
+ +\min(0,\min r_\gamma)
+ -e_Y\sum_{ij}|r_{w,ij}|
+ +\Delta\min(0,\min r_z).
+ \label{eq:liftedweak}
+\end{equation}
+\end{proposition}
+\begin{proof}
+Expand $c^\top v=\lambda^\top Ev+\eta^\top Av+r^\top v$. Since $Ev=b$, $Av\le d$ and $\eta\le0$, the first terms are bounded below by $\lambda^\top b+\eta^\top d$. Apply the probability-simplex bound to $r_\gamma^\top\gamma$, the symmetric box $|w_{ij}|\le e_Y$ to $r_w^\top w$, and the nonnegative budget $\sum z\le\Delta$ to $r_z^\top z$.
+\end{proof}
+The HiGHS solver proposes approximate multipliers. The independent pure-Python verifier reconstructs the Gaussian coefficients, lifted matrices, rational candidate multipliers, all corrections in \eqref{eq:liftedweak}, and the outward-rounded bounds. No floating-point solver outcome enters the proof step; the guarantee is conditional on the mathematical inequalities and the arithmetic implementation.
+
+\begin{table}[ht]
+\centering
+\caption{Rationally verified continuous-MOT outer price enclosures, payoff $(Y-X-1/25)^+$, $S_0=1$, logvol scales $v_1=1/8$, $v_2=1/4$. Endpoints rounded outwards to nine decimals.}
+\small
+\begin{tabular}{rccc}\toprule
+Bins & Global interval & Lifted interval & Width reduction\\\midrule
+4 & $[0,\,0.153772858]$ & $[0,\,0.147886509]$ & 3.83\%\\
+8 & $[0.009907687,\,0.131745630]$ & $[0.010167828,\,0.123457159]$ & 7.02\%\\
+12 & $[0.016928893,\,0.121254127]$ & $[0.018035160,\,0.113348282]$ & 8.64\%\\
+16 & $[0.021861086,\,0.115094700]$ & $[0.023700141,\,0.107847082]$ & 9.75\%\\
+24 & $[0.026589715,\,0.108199393]$ & $[0.027974062,\,0.102080687]$ & 9.19\%\\
+32 & $[0.029382856,\,0.104329547]$ & $[0.030765802,\,0.099092022]$ & 8.83\%\\\bottomrule
+\end{tabular}
+\label{tab:lifted}
+\end{table}
+\begin{figure}[ht]
+\centering
+\includegraphics[width=.84\linewidth]{../results/week12_verified_width_comparison.png}
+\caption{Comparison of verified global and lifted continuum price-enclosure widths. This is a precision comparison, not a speed-up or a continuous-optimal-value error estimate.}
+\end{figure}
+
+\paragraph{Evidence and limitations.} All six price pairs were recomputed by the standard-library verifier; adversarial changes to candidate dual values and source digests are rejected in tests. The lifted LP has more variables and inequalities and can require greater solve time. The intervals are conservative, not certified exact continuous-optimal endpoints. We do not claim originality of the lifted constraints without a fuller literature audit, nor do these Gaussian assumptions represent real-market bid--ask data.
+
+\section{Certified terminal-bin absolute-error budgets}
+The Week 12 lifted linear programme used the conservative box bound
+$|w_{ij}|\le e_Y$, where $e_Y$ is the \emph{total} terminal quantisation
+error. A stronger and still universally valid bound can be retained within
+each terminal quantile cell. Define
+\begin{equation}
+ e_j=\E[|Y-y_j|\mathbf1_{\{Y\in B_j\}}].
+\end{equation}
+\begin{proposition}[Columnwise absolute-error capacity]
+For any projected continuous martingale coupling and its signed residuals
+$w_{ij}=\E[(y_j-Y)\mathbf1_{A_i\cap B_j}]$, we have
+\begin{equation}\label{eq:cellL1}
+ \sum_i |w_{ij}|\le e_j \qquad\text{for every terminal bin }j.
+\end{equation}
+Moreover, an exact extended LP representation of these constraints is
+\begin{equation}
+ t_{ij}\ge w_{ij},\quad t_{ij}\ge-w_{ij},\quad t_{ij}\ge0,
+ \qquad \sum_i t_{ij}\le e_j.
+\end{equation}
+\end{proposition}
+\begin{proof}
+By Jensen's inequality for absolute value,
+$|w_{ij}|\le\E[|Y-y_j|\mathbf1_{A_i\cap B_j}]$.
+Sum over the partition $(A_i)_i$ and bound by $e_j$.
+For the extended formulation take $t_{ij}=|w_{ij}|$. Conversely any
+feasible $t$ gives \eqref{eq:cellL1}. Thus the extension excludes no
+projection of an admissible continuous coupling.
+\end{proof}
+For a lognormal marginal with quantile function
+$Q(u)=\exp(v\Phi_N^{-1}(u)-v^2/2)$ and
+$M(p)=\Phi_N(\Phi_N^{-1}(p)-v)$, let
+$a=j/m$, $b=(j+1)/m$ and let $p_*$ satisfy $Q(p_*)=y_j$.
+Splitting the absolute moment at $p_*$ yields
+\begin{equation}\label{eq:binabs}
+ e_j=y_j(2p_*-a-b)+M(a)+M(b)-2M(p_*).
+\end{equation}
+The rational Gaussian enclosure routines from Week 11 bound each term in
+\eqref{eq:binabs} and round \emph{upward}. We use these conservative rational
+upper bounds in the new LP, together with every rounded-barycentre
+correction and tangent condition already present in Week 12.
+
+\begin{proposition}[Rational weak-dual certificate with auxiliary moments]
+Let $v=(\gamma,w,z,t)$ satisfy the exact rational LP equalities $Ev=b$,
+inequalities $Av\le d$, $\gamma\ge0$, $\sum\gamma=1$,
+$|w_{ij}|\le e_j$, $z\ge0$, $\sum_i z_i\le\Delta$, and
+$t\ge0$, $\sum_i t_{ij}\le e_j$. For rational multipliers
+$\lambda$ unrestricted and $\eta\le0$, put
+$r=c-E^\top\lambda-A^\top\eta$. Then
+\begin{align}\label{eq:cellweak}
+ c^\top v\ge{}&\lambda^\top b+\eta^\top d
+ +\min(0,\min_{ij}r_{\gamma,ij})
+ -\sum_{ij}e_j|r_{w,ij}|\\
+ &+\Delta\min(0,\min_i r_{z,i})
+ +\sum_j e_j\min(0,\min_i r_{t,ij}).\notag
+\end{align}
+\end{proposition}
+\begin{proof}
+Expand $c^\top v=\lambda^\top Ev+\eta^\top Av+r^\top v$.
+Use $\eta\le0$ and $Av\le d$ for the first terms, then the probability
+simplex, residual box, total martingale budget and columnwise auxiliary
+budgets for the remaining components of $r^\top v$, respectively.
+\end{proof}
+As in Week 12, apply the existing rigorously bounded call-payoff projection
+allowance $A_{\rm payoff}$ to exact signed LP objective bounds
+$D_{\rm lo},D_{\rm up}$ to obtain
+\begin{equation}
+\max(0,D_{\rm lo}-A_{\rm payoff})\le\underline P\le\overline P
+ \le -D_{\rm up}+A_{\rm payoff}.
+\end{equation}
+The SciPy/HiGHS optimiser only proposes dual multipliers; a separate
+standard-library verifier reconstructs all input coefficients and the right
+side of \eqref{eq:cellweak} with exact rational arithmetic.
+
+\begin{table}[ht]\centering\small
+\caption{Verified outer interval widths for $\Phi=(Y-X-1/25)^+$,
+ lognormal scales $v_1=1/8$, $v_2=1/4$.
+ The compact columnwise-$\ell^1$ formulation tightens all tested cases,
+ but adds constraints and variables.}
+\begin{tabular}{rccc}\toprule
+Bins & Prior lifted width & Columnwise-$\ell^1$ width & Reduction\\\midrule
+4 & 0.147886508 & 0.146361530 & 1.03\%\\
+8 & 0.113289330 & 0.109982399 & 2.92\%\\
+12 & 0.095313121 & 0.093537866 & 1.86\%\\
+16 & 0.084146940 & 0.082915334 & 1.46\%\\
+24 & 0.074106624 & 0.073247061 & 1.16\%\\
+32 & 0.068326219 & 0.067740627 & 0.86\%\\\bottomrule
+\end{tabular}\label{tab:week13}
+\end{table}
+\begin{figure}[ht]\centering
+\includegraphics[width=.87\linewidth]{../results/week13_verified_intervals.png}
+\caption{Verified outer-bound widths for three call-type payoff families.
+ All exact rational certificates are independently rechecked.}
+\end{figure}
+For the main cash-increment claim on 32 bins, the outward-rounded verified
+interval is $[0.030885530,0.098626158]$. The separate Black--Scholes
+model price of approximately $0.069383594$ lies within the enclosure.
+The other two tested claims are $(Y-X-0.10)^+$ and $(Y-1.10X)^+$.
+A finite cut-generation method adds selected inequalities
+$\sum_i s_iw_{ij}\le e_j$ with $s_i\in\{-1,0,1\}$; stopping early gives
+valid but looser outer bounds. In the reported 8- and 16-bin cases, the
+single-solve auxiliary formulation was tighter and faster than the
+three-round cut implementation. At 32 bins, the new two-direction
+solve-plus-candidate checking took about $0.88$s versus $0.40$s for the
+older formulation on the test machine. These are isolated timings,
+not asymptotic complexity claims or a production-grade performance study.
+
+Tighter outer bounds are not evidence that continuous MOT endpoints have been
+located, that the bound tightening is previously unknown, or that financial
+hedging outperformance has been achieved. The extra constraints are elementary
+and their precise provenance merits further external literature review.
+
+
+\section{Bachelier extension and affine-control projection bounds}
+The lognormal input family should not be the sole test of a verified pricing system. We therefore consider Bachelier's normal discounted forward martingale $S_t=1+\sigma W_t$ with marginal standard deviations $v_1=1/8$, $v_2=1/4$. The normal model allows negative asset values, so its immediate financial interpretation is better suited to normal-rate-style contracts than to a stock price constrained to be nonnegative. As in the lognormal experiment, the inputs are constructed by strict rational enclosures of Gaussian CDFs, PDF values and quantiles, and floating-point optimisation is used only to propose dual multipliers.
+
+For a $N(1,v^2)$ marginal divided into $n$ equal-probability normal-quantile bins $(z_j,z_{j+1}]$, the exact barycentre is
+\begin{equation}
+  \bar s_j=1+nv\left\{\varphi(z_j)-\varphi(z_{j+1})\right\}.
+\end{equation}
+Our rational enclosure includes all endpoint and tail-bin errors. To obtain the $L^1$ discretisation allowance, split each bin at $z_*=(s_j-1)/v$ and use
+\begin{equation}
+\begin{split}
+  \E[|S-s_j|\mathbf 1_{\{z_j<Z\le z_{j+1}\}}]
+  ={}&(s_j-1)\left[2\Phi(z_*)-\frac{2j+1}{n}\right]\\
+  &+v\left[2\varphi(z_*)-\varphi(z_j)-\varphi(z_{j+1})\right].
+\end{split}
+\end{equation}
+This integral identity was independently checked by quadrature split at its kink (ordinary adaptive quadrature across the kink produced misleadingly inaccurate diagnostic values).
+
+We also extend the payoff projection argument to any finite call portfolio
+\[
+ f(z)=a+b_0z+\sum_{r=1}^m w_r(z-K_r)^+.
+\]
+Writing $s_{\min}$ and $s_{\max}$ for the extreme slopes over all linear regions, take $b_*=(s_{\min}+s_{\max})/2$ and $L_*=(s_{\max}-s_{\min})/2$.
+\begin{proposition}[Piecewise-affine projection allowance]
+For arbitrary coupled random variables $(X,Y)$, deterministic marginal quantisers $q_X,q_Y$, and $k\ge0$, set $Z=Y-kX$ and $Z_n=q_Y(Y)-kq_X(X)$. If $e_X\ge \E|X-q_X(X)|$, $e_Y\ge\E|Y-q_Y(Y)|$, and $\Delta=\E[Z-Z_n]$, then
+\[
+ \left|\E f(Z)-\E f(Z_n)\right|
+ \le L_*(e_Y+ke_X)+|b_*\Delta|.
+\]
+\end{proposition}
+\begin{proof}
+The function $g=f-b_*\,\mathrm{id}$ has slopes in $[-L_*,L_*]$ and is globally $L_*$-Lipschitz. Therefore
+\[
+ |\E f(Z)-\E f(Z_n)|
+ \le|b_*\Delta|+L_*\E|Z-Z_n|
+ \le |b_*\Delta|+L_*(e_Y+ke_X).
+\]
+\end{proof}
+This is an elementary control-variate inequality, not a new theorem claim. For a single call it reproduces the factor-two bound obtained earlier; for the butterfly $f(z)=z^+-2(z-1/25)^++(z-2/25)^+$ its slopes are $0,1,-1,0$, giving $L_*=1$ instead of the individually summed hinge allowance $2(e_X+e_Y)$ when $\Delta=0$. For affine $f(z)=3/100+2z$, the projection budget vanishes when the means are preserved.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{@{}rccc@{}}\toprule
+Normal quantile bins & Increment-call outer interval & Butterfly outer interval & Affine control \\\midrule
+$4$  & $[0,0.152892]$ & $[0,0.114284]$ & $[0.03,0.03]$ \\
+$8$  & $[0.008296,0.129974]$ & $[0,0.067888]$ & $[0.03,0.03]$ \\
+$12$ & $[0.014133,0.119599]$ & $[0,0.061188]$ & $[0.03,0.03]$ \\
+$16$ & $[0.019630,0.113466]$ & $[0,0.050608]$ & $[0.03,0.03]$ \\\bottomrule
+\end{tabular}
+\caption{Conservative continuous-MOT price enclosures from the global martingale relaxation and exact rational weak-dual verification. Tabulated decimals are readable approximations: the JSON certificates store exact rational values. The values are not claimed to be the true continuous robust extrema.}
+\end{table}
+
+For the underlying Brownian coupling, $Y-X\sim N(0,3/64)$; independent model-specific numerical references are $0.067843$ for the cash-increment call, $0.002890$ for the symmetric butterfly, and $0.03$ for the affine control. Each lies in every corresponding rationally verified outer enclosure. At $16$ bins, the butterfly projection allowance is $0.031781$, versus $0.063562$ if its three hinges are bounded individually. The full interval itself does not halve because the finite LP contributes additional width.
+
+\begin{figure}[ht]
+\centering\includegraphics[width=.77\linewidth]{../results/week14_bachelier_interval_widths.png}
+\caption{Certified continuous-MOT outer price-interval widths for two nonlinear payoff families in the Bachelier model. These finite-sample curves are not a theorem asserting an extremal convergence rate.}
+\end{figure}
+
+\section{Paper-by-paper theorem and novelty audit}
+Before attempting further numerical-method extensions, we audited 22 published papers, preprints and solver documents individually; the detailed record is provided in \path{docs/WEEK14_PAPER_BY_PAPER_AUDIT.md}. Each entry states the inspected version, whether full text or only the abstract was accessible, its actual mathematical content, the hypotheses applicable to this project, and claims it \emph{does not} justify.
+
+Four revisions are essential. First, De March~\cite{demarch18} already studied entropic regularisation \emph{and Newton iterations} for multidimensional MOT in 2018; we do not claim novelty for that combination. Second, Guo--Ob\l{}\'oj~\cite{guo19} supplies the central relaxed discretisation framework, but its one-dimensional quantitative rate theorem requires extra smoothness (including a bounded second derivative in the terminal coordinate), which does not hold for kinked calls. Our non-smooth payoff allowance instead has the elementary independent proof above. Third, Chen--Conforti--Ren--Wang~\cite{chen24} analyse Sinkhorn convergence under their own one-dimensional entropic-MOT hypotheses; this does not prove convergence rates of our Newton--Krylov iteration or our certified continuum bounds. Fourth, Chen--Xu--Zhang~\cite{chen26} relax the \emph{second marginal} with a Wasserstein penalty; that is distinct from our fixed-marginal, row-drift-relaxed finite LP. These sources are context or appropriate prior art, not interchangeable theorems.
+
+The full proofs of the 2026 Tang et al. article~\cite{tang26} were not available through the accessible preview; a direct algorithmic comparison remains outstanding. The literature review therefore \emph{does not} establish that our lifted-cellwise formulation or affine-control budget is a previously unpublished contribution. The working note and repository are research-portfolio outputs pending independent mathematical-finance review.
+
+\section{Limitations and research programme}
+The Week 11 verified lognormal intervals address the earlier floating-point input issue for one specific family of synthetic marginals. They still do not certify the *optimal endpoints* themselves, actual bid--ask market prices, a production-scale method, or the exact continuous extremal prices. A rational LP solver such as SoPlex~\cite{soplex} can validate an LP with \emph{rational input}; our weaker but sufficient strategy uses exact rational *dual feasibility* as a price-side certificate and separately controls all continuous-to-discrete errors.
+
+The Week 13 columnwise budgets improve numerical enclosures, but only modestly (0.86--2.92\% for the principal payoff across tested grids), and at higher LP cost. The structural elimination is a negative computational result, not a proposed breakthrough. Week 14 supplies normal marginal and call-portfolio extensions but does not constitute an algorithmic novelty claim. The next experiments should investigate basis recycling or decomposition in a solver supporting such primitives, adaptively chosen nonuniform quantile bins with proven error budgets, and independent verification of the lifted-capacity assumptions. Further comparison with recent entropic constrained-transport and multimarginal work~\cite{tang26,engstrom25} is necessary before any novel-algorithm claim. Bid--ask input uncertainty is an attractive subsequent financial extension~\cite{liang26}.
+
+\section*{Reproducibility}
+The source tree contains the Weeks 1--14 codebase, exact-rational certificate manifests, regression tests, CSVs and figures. The normal-model experiment is run via \path{experiments/14_bachelier_payoff_family.py}, and the corresponding independent checker via \path{scripts/verify_week14_certificates.py}, including with Python optimisations enabled. The \texttt{README.md} provides the full commands and environment settings. All 315 Week 14 regression tests pass, and the standalone exact-rational checker reproduces 12 price enclosures. The verifier does not use Python assertion statements.
+
+\begin{thebibliography}{16}\small
+\bibitem{beiglbock13} M. Beiglb\"ock, P. Henry-Labord\`ere, and F. Penkner, ``Model-independent bounds for option prices---a mass transport approach,'' \emph{Finance and Stochastics} \textbf{17} (2013), 477--501. \href{https://doi.org/10.1007/s00780-013-0205-8}{doi:10.1007/s00780-013-0205-8}.
+\bibitem{demarch18} H. De March, ``Entropic approximation for multi-dimensional martingale optimal transport,'' 2018 preprint. \href{https://arxiv.org/abs/1812.11104}{arXiv:1812.11104}.
+\bibitem{chen24} F. Chen, G. Conforti, Z. Ren, and X. Wang, ``Convergence of Sinkhorn's algorithm for entropic martingale optimal transport problem,'' 2024 preprint, revised 2026. \href{https://arxiv.org/abs/2407.14186}{arXiv:2407.14186}.
+\bibitem{badikov17} V. Badikov, A. Jacquier, D. Liu, and P. Roome, ``No-arbitrage bounds for the forward smile given marginals,'' \emph{Quantitative Finance} \textbf{17} (2017), 1243--1256. \href{https://doi.org/10.1080/14697688.2016.1267392}{doi:10.1080/14697688.2016.1267392}.
+
+\bibitem{guo19} G. Guo and J. Ob\l{}\'oj, ``Computational methods for martingale optimal transport problems,'' \emph{Annals of Applied Probability} \textbf{29} (2019), 3311--3347. \href{https://doi.org/10.1214/19-AAP1481}{doi:10.1214/19-AAP1481}.
+\bibitem{doldi23} A. Doldi and M. Frittelli, ``Entropy martingale optimal transport and nonlinear pricing--hedging duality,'' \emph{Finance and Stochastics} \textbf{27} (2023), 255--304. \href{https://doi.org/10.1007/s00780-023-00498-x}{doi:10.1007/s00780-023-00498-x}.
+\bibitem{engstrom25} L. Engstr\"om, S. K\"allblad, and J. Karlsson, ``Computation of robust option prices via structured multimarginal martingale optimal transport,'' \emph{SIAM Journal on Financial Mathematics} \textbf{16} (2025), 988--1027. \href{https://doi.org/10.1137/24M1670573}{doi:10.1137/24M1670573}.
+\bibitem{tang26} X. Tang, M. Shavlovsky, H. Rahmanian, T. Xiao, and L. Ying, ``An efficient algorithm for entropic optimal transport under martingale-type constraints,'' \emph{Research in Mathematical Sciences} \textbf{13} (2026), article 59. \href{https://doi.org/10.1007/s40687-026-00637-8}{doi:10.1007/s40687-026-00637-8}.
+\bibitem{liang26} B. Liang, M. Nutz, S. Sheng, and V. Tissot-Daguette, ``Bid--Ask Martingale Optimal Transport,'' 2026 preprint. \href{https://arxiv.org/abs/2603.24605}{arXiv:2603.24605}.
+\bibitem{chen26} H. Chen, R. Xu, and X. Zhang, ``Entropic Martingale Optimal Transport with Wasserstein Relaxed Marginal Constraints,'' November 2026 preprint. \href{https://arxiv.org/abs/2611.08743}{arXiv:2611.08743}.
+\bibitem{soplex} Zuse Institute Berlin, ``SoPlex: how to use SoPlex as an exact LP solver.'' \url{https://soplex.zib.de/doc-3.0.1/html/EXACT.php}.
+\end{thebibliography}
+\end{document}

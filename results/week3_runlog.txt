@@ -1,0 +1,121 @@
+  5x7   lower e=0.03    lbfgs     time=0.0095s  it= 36 grad=8.9e-09 met=False
+  5x7   lower e=0.03    newton_cg time=0.0104s  it= 10 grad=5.7e-13 met=True
+  5x7   lower e=0.03    newton    time=0.0043s  it=  7 grad=1.6e-10 met=True
+  5x7   lower e=0.0075  lbfgs     time=0.0196s  it= 55 grad=4.0e-09 met=True
+  5x7   lower e=0.0075  newton_cg time=0.0217s  it= 15 grad=5.0e-12 met=True
+  5x7   lower e=0.0075  newton    time=0.0093s  it= 13 grad=4.8e-13 met=True
+  5x7   lower e=0.003   lbfgs     time=0.0316s  it= 72 grad=6.1e-09 met=True
+  5x7   lower e=0.003   newton_cg time=0.0216s  it= 21 grad=3.5e-12 met=True
+  5x7   lower e=0.003   newton    time=0.0115s  it= 15 grad=9.3e-15 met=True
+  5x7   upper e=0.03    lbfgs     time=0.0162s  it= 41 grad=8.0e-09 met=True
+  5x7   upper e=0.03    newton_cg time=0.0129s  it= 13 grad=1.4e-12 met=True
+  5x7   upper e=0.03    newton    time=0.0077s  it=  9 grad=5.9e-12 met=True
+  5x7   upper e=0.0075  lbfgs     time=0.0166s  it= 58 grad=1.4e-08 met=False
+  5x7   upper e=0.0075  newton_cg time=0.0181s  it= 16 grad=2.9e-13 met=True
+  5x7   upper e=0.0075  newton    time=0.0180s  it= 21 grad=8.5e-14 met=True
+  5x7   upper e=0.003   lbfgs     time=0.0531s  it= 78 grad=5.4e-09 met=True
+  5x7   upper e=0.003   newton_cg time=0.0470s  it= 35 grad=1.8e-10 met=True
+  5x7   upper e=0.003   newton    time=0.0354s  it= 29 grad=1.1e-13 met=True
+  9x13  lower e=0.03    lbfgs     time=0.0277s  it= 76 grad=8.6e-09 met=True
+  9x13  lower e=0.03    newton_cg time=0.0101s  it= 11 grad=5.5e-10 met=True
+  9x13  lower e=0.03    newton    time=0.0087s  it=  8 grad=7.4e-12 met=True
+  9x13  lower e=0.0075  lbfgs     time=0.0308s  it= 87 grad=2.2e-08 met=False
+  9x13  lower e=0.0075  newton_cg time=0.0275s  it= 17 grad=9.2e-10 met=True
+  9x13  lower e=0.0075  newton    time=0.0156s  it= 14 grad=2.4e-10 met=True
+  9x13  lower e=0.003   lbfgs     time=0.0615s  it=110 grad=6.5e-08 met=False
+  9x13  lower e=0.003   newton_cg time=0.0372s  it= 22 grad=7.8e-12 met=True
+  9x13  lower e=0.003   newton    time=0.0161s  it= 17 grad=4.4e-09 met=True
+  9x13  upper e=0.03    lbfgs     time=0.0262s  it= 81 grad=6.1e-09 met=True
+  9x13  upper e=0.03    newton_cg time=0.0167s  it= 13 grad=2.5e-12 met=True
+  9x13  upper e=0.03    newton    time=0.0073s  it=  9 grad=4.9e-09 met=True
+  9x13  upper e=0.0075  lbfgs     time=0.0342s  it= 95 grad=5.1e-08 met=False
+  9x13  upper e=0.0075  newton_cg time=0.0416s  it= 36 grad=4.0e-10 met=True
+  9x13  upper e=0.0075  newton    time=0.0170s  it= 21 grad=1.1e-10 met=True
+  9x13  upper e=0.003   lbfgs     time=0.0393s  it=111 grad=8.9e-08 met=False
+  9x13  upper e=0.003   newton_cg time=0.0396s  it= 28 grad=4.3e-10 met=True
+  9x13  upper e=0.003   newton    time=0.0417s  it= 49 grad=2.3e-12 met=True
+ 17x25  lower e=0.03    lbfgs     time=0.0373s  it=111 grad=1.5e-08 met=False
+ 17x25  lower e=0.03    newton_cg time=0.0124s  it= 12 grad=3.2e-10 met=True
+ 17x25  lower e=0.03    newton    time=0.0103s  it=  8 grad=3.5e-11 met=True
+ 17x25  lower e=0.0075  lbfgs     time=0.0462s  it=143 grad=2.3e-08 met=False
+ 17x25  lower e=0.0075  newton_cg time=0.0256s  it= 19 grad=3.1e-12 met=True
+ 17x25  lower e=0.0075  newton    time=0.0217s  it= 15 grad=1.5e-09 met=True
+ 17x25  lower e=0.003   lbfgs     time=0.0666s  it=209 grad=2.2e-08 met=False
+ 17x25  lower e=0.003   newton_cg time=0.0737s  it= 29 grad=5.0e-12 met=True
+ 17x25  lower e=0.003   newton    time=0.0435s  it= 24 grad=3.3e-11 met=True
+ 17x25  upper e=0.03    lbfgs     time=0.0364s  it=112 grad=2.2e-08 met=False
+ 17x25  upper e=0.03    newton_cg time=0.0158s  it= 13 grad=4.0e-14 met=True
+ 17x25  upper e=0.03    newton    time=0.0144s  it= 10 grad=2.2e-14 met=True
+ 17x25  upper e=0.0075  lbfgs     time=0.0555s  it=146 grad=1.1e-08 met=False
+ 17x25  upper e=0.0075  newton_cg time=0.0337s  it= 23 grad=1.4e-13 met=True
+ 17x25  upper e=0.0075  newton    time=0.0455s  it= 17 grad=5.8e-09 met=True
+ 17x25  upper e=0.003   lbfgs     time=0.0694s  it=187 grad=5.3e-08 met=False
+ 17x25  upper e=0.003   newton_cg time=0.0575s  it= 38 grad=5.3e-09 met=True
+ 17x25  upper e=0.003   newton    time=0.0546s  it= 38 grad=2.0e-11 met=True
+ 33x49  lower e=0.03    lbfgs     time=0.0511s  it=130 grad=4.9e-09 met=False
+ 33x49  lower e=0.03    newton_cg time=0.0118s  it= 10 grad=5.3e-10 met=True
+ 33x49  lower e=0.03    newton    time=0.0233s  it=  8 grad=3.6e-10 met=True
+ 33x49  lower e=0.0075  lbfgs     time=0.0777s  it=201 grad=1.0e-08 met=False
+ 33x49  lower e=0.0075  newton_cg time=0.0289s  it= 18 grad=1.9e-12 met=True
+ 33x49  lower e=0.0075  newton    time=0.0416s  it= 16 grad=1.0e-13 met=True
+ 33x49  lower e=0.003   lbfgs     time=0.1608s  it=284 grad=4.2e-08 met=False
+ 33x49  lower e=0.003   newton_cg time=0.0675s  it= 30 grad=6.1e-10 met=True
+ 33x49  lower e=0.003   newton    time=0.0795s  it= 30 grad=6.3e-12 met=True
+ 33x49  upper e=0.03    lbfgs     time=0.0505s  it=125 grad=5.1e-09 met=True
+ 33x49  upper e=0.03    newton_cg time=0.0169s  it= 13 grad=1.7e-13 met=True
+ 33x49  upper e=0.03    newton    time=0.0329s  it= 10 grad=2.4e-14 met=True
+ 33x49  upper e=0.0075  lbfgs     time=0.0810s  it=186 grad=6.5e-09 met=True
+ 33x49  upper e=0.0075  newton_cg time=0.0424s  it= 30 grad=7.0e-12 met=True
+ 33x49  upper e=0.0075  newton    time=0.0420s  it= 18 grad=8.2e-12 met=True
+ 33x49  upper e=0.003   lbfgs     time=0.1607s  it=256 grad=4.8e-08 met=False
+ 33x49  upper e=0.003   newton_cg time=0.0948s  it= 47 grad=6.1e-09 met=True
+ 33x49  upper e=0.003   newton    time=0.0766s  it= 33 grad=4.6e-09 met=True
+ 65x97  lower e=0.03    lbfgs     time=0.0696s  it=140 grad=1.0e-08 met=True
+ 65x97  lower e=0.03    newton_cg time=0.0225s  it= 12 grad=1.5e-12 met=True
+ 65x97  lower e=0.0075  lbfgs     time=0.1348s  it=253 grad=9.0e-09 met=False
+ 65x97  lower e=0.0075  newton_cg time=0.0509s  it= 18 grad=1.2e-09 met=True
+ 65x97  lower e=0.003   lbfgs     time=0.1975s  it=357 grad=4.5e-08 met=False
+ 65x97  lower e=0.003   newton_cg time=0.0833s  it= 27 grad=7.2e-09 met=True
+ 65x97  upper e=0.03    lbfgs     time=0.0784s  it=142 grad=5.9e-09 met=False
+ 65x97  upper e=0.03    newton_cg time=0.0302s  it= 13 grad=1.2e-13 met=True
+ 65x97  upper e=0.0075  lbfgs     time=0.0992s  it=199 grad=5.6e-09 met=False
+ 65x97  upper e=0.0075  newton_cg time=0.0616s  it= 26 grad=7.7e-11 met=True
+ 65x97  upper e=0.003   lbfgs     time=0.1554s  it=305 grad=1.7e-08 met=False
+ 65x97  upper e=0.003   newton_cg time=0.1328s  it= 45 grad=3.7e-11 met=True
+129x193 lower e=0.03    lbfgs     time=0.1522s  it=156 grad=8.9e-09 met=True
+129x193 lower e=0.03    newton_cg time=0.0541s  it= 12 grad=2.8e-12 met=True
+129x193 lower e=0.0075  lbfgs     time=0.2516s  it=246 grad=6.8e-09 met=False
+129x193 lower e=0.0075  newton_cg time=0.0987s  it= 18 grad=6.8e-12 met=True
+129x193 lower e=0.003   lbfgs     time=0.4208s  it=418 grad=7.8e-09 met=True
+129x193 lower e=0.003   newton_cg time=0.2166s  it= 34 grad=1.2e-10 met=True
+129x193 upper e=0.03    lbfgs     time=0.1553s  it=166 grad=7.5e-09 met=False
+129x193 upper e=0.03    newton_cg time=0.0659s  it= 13 grad=2.0e-13 met=True
+129x193 upper e=0.0075  lbfgs     time=0.2234s  it=218 grad=9.1e-09 met=False
+129x193 upper e=0.0075  newton_cg time=0.1874s  it= 36 grad=2.8e-13 met=True
+129x193 upper e=0.003   lbfgs     time=0.3539s  it=354 grad=7.7e-09 met=True
+129x193 upper e=0.003   newton_cg time=0.4813s  it= 78 grad=1.3e-11 met=True
+Wrote 96 rows -> /mnt/data/martingale-ot-week3/results/week3_scaling.csv
+Wrote 6 rows -> /mnt/data/martingale-ot-week3/results/week3_grid_refinement.csv
+Wrote 24 rows -> /mnt/data/martingale-ot-week3/results/week3_hessian_conditioning.csv
+continuation lower eps=0.06 cold: 8 steps, eligible=True
+continuation lower eps=0.06 epsilon_continuation: 8 steps, eligible=True
+continuation lower eps=0.03 cold: 12 steps, eligible=True
+continuation lower eps=0.03 epsilon_continuation: 7 steps, eligible=True
+continuation lower eps=0.015 cold: 15 steps, eligible=True
+continuation lower eps=0.015 epsilon_continuation: 5 steps, eligible=True
+continuation lower eps=0.0075 cold: 18 steps, eligible=True
+continuation lower eps=0.0075 epsilon_continuation: 8 steps, eligible=True
+continuation lower eps=0.003 cold: 27 steps, eligible=True
+continuation lower eps=0.003 epsilon_continuation: 8 steps, eligible=True
+continuation upper eps=0.06 cold: 12 steps, eligible=True
+continuation upper eps=0.06 epsilon_continuation: 12 steps, eligible=True
+continuation upper eps=0.03 cold: 13 steps, eligible=True
+continuation upper eps=0.03 epsilon_continuation: 5 steps, eligible=True
+continuation upper eps=0.015 cold: 16 steps, eligible=True
+continuation upper eps=0.015 epsilon_continuation: 6 steps, eligible=True
+continuation upper eps=0.0075 cold: 26 steps, eligible=True
+continuation upper eps=0.0075 epsilon_continuation: 6 steps, eligible=True
+continuation upper eps=0.003 cold: 45 steps, eligible=True
+continuation upper eps=0.003 epsilon_continuation: 8 steps, eligible=True
+Wrote 20 rows -> /mnt/data/martingale-ot-week3/results/week3_epsilon_continuation.csv
+Week 3 experiment completed. Eligible successes: 72 / 96

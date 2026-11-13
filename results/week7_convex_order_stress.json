@@ -1,0 +1,12 @@
+{
+  "n_source": 16,
+  "n_target": 4,
+  "continuous_marginals": "identical lognormal",
+  "true_exact_continuous_robust_price": 0.0,
+  "min_discrete_convex_order_spread": -0.009458076783243508,
+  "exact_finite_mot_infeasible": true,
+  "relaxed_lp_feasible": true,
+  "delta": 0.045425118528091835,
+  "outer_lower": -0.03727992216759992,
+  "outer_upper": 0.1268674450001795
+}

@@ -1,0 +1,29 @@
+MARTINGALE OPTIMAL TRANSPORT RESEARCH PORTFOLIO v1.0
+Verification date: 2026-11-13
+Release type: documentation/reproducibility consolidation, not a new research algorithm.
+
+Baseline from clean v0.16 archive:
+  original numerical source files identical: 21
+  original test modules identical: 17
+  pytest full suite: 335 passed (28.78s)
+
+From v1.0 worktree after installation:
+  pip editable build/install: SUCCESS, package version 1.0.0
+  pytest full suite: 335 passed (27.49s)
+  exact verifier Week 11: SUCCESS, 6 lognormal global enclosures
+  exact verifier Week 12: SUCCESS, 6 lifted lognormal enclosures
+  exact verifier Week 13: SUCCESS, 12 cellwise/lognormal enclosures
+  exact verifier Week 14: SUCCESS, Bachelier normal and affine control cases
+  exact verifier Week 16: SUCCESS, 8 normal/cellwise certificates
+  v1.0 report: pdflatex compiled twice; 28 A4 pages; rendered sample pages inspected
+  v1.0 research brief: pdflatex compiled; 2 A4 pages; both pages inspected
+
+Verification semantics:
+  Numerical solvers generated candidate duals; standard-library exact
+  certificate scripts verified rational weak-duality outputs. This depends
+  on analytical modelling assumptions and arithmetic implementation.
+  It does NOT constitute an external proof audit, formal theorem-prover
+  check, exact continuous extremal price, or publication-level originality.
+
+Outstanding owner actions: self-run on own machine; authorship/disclosure
+and licence selection before publication; optional external proof scrutiny.

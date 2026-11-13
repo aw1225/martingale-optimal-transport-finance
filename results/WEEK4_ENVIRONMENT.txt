@@ -1,0 +1,11 @@
+Week 4 portable numerical environment metadata
+Python: 3.13.5
+NumPy: 2.3.5
+SciPy: 1.17.0
+Matplotlib: 3.10.8
+pytest: 9.0.2
+Recommended reproducibility setting: OPENBLAS_NUM_THREADS=1
+Experiments: all data are synthetic, no financial data downloaded.
+Run: PYTHONPATH=src python experiments/04_joint_refinement_certificates.py
+Tests: PYTHONPATH=src python -m pytest -q
+Timing numbers are machine-dependent and not comparable across hosts.

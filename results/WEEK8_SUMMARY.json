@@ -1,0 +1,53 @@
+{
+  "tested_grid_sizes": [
+    4,
+    8,
+    16,
+    24,
+    32,
+    48
+  ],
+  "model_types": [
+    "increment",
+    "forward_start"
+  ],
+  "constraints": [
+    "global",
+    "1 cut",
+    "3 cuts",
+    "5 cuts"
+  ],
+  "n_cases": 48,
+  "max_numerical_dual_gap": 1.0159928454100964e-13,
+  "max_eq_residual": 5.655198531684391e-16,
+  "max_inequality_violation": 2.2551405187698492e-17,
+  "improvements_48": {
+    "increment": {
+      "baseline_width": 0.08192886523151958,
+      "lifted_width": 0.07781602921597865,
+      "fractional_width_reduction": 0.05020008520707123,
+      "runtime_ratio": 73.99370405508645
+    },
+    "forward_start": {
+      "baseline_width": 0.08603865675854964,
+      "lifted_width": 0.08196190350672594,
+      "fractional_width_reduction": 0.04738280913966729,
+      "runtime_ratio": 54.57158320097871
+    }
+  },
+  "known_exact_stress": {
+    "case": "X = Y, unequal quantile bin counts 16 and 4",
+    "true_continuous_robust_lower": 0.0,
+    "true_continuous_robust_upper": 0.0,
+    "old_outer": [
+      -0.03727992216759992,
+      0.1268674450001795
+    ],
+    "lifted_outer": [
+      -0.03727992216749992,
+      0.11526490759292277
+    ],
+    "old_width": 0.16414736716777942,
+    "lifted_width": 0.1525448297604227
+  }
+}

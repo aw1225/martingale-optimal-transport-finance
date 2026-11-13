@@ -1,0 +1,13 @@
+{
+  "python": "3.13.5",
+  "numpy": "2.3.5",
+  "scipy": "1.17.0",
+  "mpl": "3.10.8",
+  "total_seconds": 19.41480198599993,
+  "finite_grid_lp_cases": 14,
+  "entropic_cases": 40,
+  "continuous_model_cases": 20,
+  "cash_LP_cases": 7,
+  "cash_continuous_cases": 10,
+  "entropic_cases_passing": 40
+}

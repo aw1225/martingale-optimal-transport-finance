@@ -1,40 +1,76 @@
 # Martingale Optimal Transport for Robust Derivative Pricing
 
-**Independent research portfolio | Computational Financial Mathematics | v1.0 (November 2026)**
+**Independent computational financial mathematics research · portfolio release candidate v1.0 (13 November 2026)**
 
-This project studies model-independent pricing of two-date exotic derivatives using martingale optimal transport (MOT). It connects pricing–hedging duality, entropy-regularised algorithms, numerical discretisation and verified continuous-market outer price bounds.
+[Technical report (PDF)](paper/portfolio_research_report_v1_0.pdf) · [Two-page research brief](portfolio/portfolio_research_brief_v1_0.pdf) · [Reproduction guide](REPRODUCE.md) · [Release audit](RELEASE_AUDIT.md)
 
-> **Research scope:** Synthetic risk-neutral marginals; conservative outer enclosures rather than claimed exact continuous optimal endpoints. This is an independent implementation and comparative verification of established MOT methods, not a claim to a new pricing theorem.
+> **Scope:** synthetic, two-date risk-neutral models; mathematical verification of **outer** robust-price enclosures, not claims of exact continuous optimal endpoints, live market calibration, trading profitability, or newly invented MOT methods.
 
 ## Research question
 
-Given risk-neutral asset-price marginals μ and ν at two maturities, what price bounds can we establish for an exotic payoff when the joint law is unknown, subject to the martingale condition ℰ[Y|X]=X?
+Given discounted asset-price marginals at two maturities, the joint distribution is unknown but constrained by the martingale condition. How tightly and reliably can we bound an exotic payoff across all admissible joint distributions, while accounting separately for numerical optimisation, entropy regularisation, marginal discretisation and arithmetic rounding?
 
-The finite-state formulation minimises (or maximises) Σᵢⱼ Φ(xᵢ,yⱼ)πᵢⱼ subject to prescribed marginals, nonnegativity and rowwise martingale constraints.
+The finite-state primal is
 
-## Highlights
+\[
+\inf_{\pi\ge 0}\sum_{i,j}\Phi(x_i,y_j)\pi_{ij}
+\quad\text{s.t.}\quad
+\pi\mathbf{1}=\mu,\quad\pi^\top\mathbf{1}=\nu,\quad
+\sum_j(y_j-x_i)\pi_{ij}=0.
+\]
 
-- Exact finite-state pricing–hedging LPs, convex-order checks and entropy-regularised Newton solvers.
-- Matrix-free Newton–CG, alternating Sinkhorn–Newton and experimental sparse-Newton methods, with matched numerical benchmarks.
-- Lognormal (Black–Scholes) and normal (Bachelier) model tests, including continuous marginal quantisation.
-- Rational-arithmetic verification of conservative continuous robust-price enclosures and adversarial certificate tests.
-- Explicit decomposition of regularisation, discretisation, optimisation and rounding errors.
-- Negative findings on LP variable elimination, aggressive sparsification and cost/accuracy trade-offs.
+The research implements the corresponding finite LP and semi-static dual, entropy-regularised Newton solvers, relaxed-martingale methods, and conservative continuous-price outer bounds for normal and lognormal marginals.
 
-**Selected checks:** exact finite-state rational price interval [7/96, 1/8] for a specified payoff; verified lognormal outer enclosure [0.030885530, 0.098626158] for a separate model/payoff and 32x32 discretisation; 335 numerical tests passed in the v1.0 baseline.
+## Key numerical results
 
-## Repository contents
+| Verification target | Verified outcome | What it **does not** mean |
+|---|---|---|
+| Exact rational finite MOT, payoff `(Y-X-1/4)^+` | Lower `7/96`, upper `1/8`; matching rational primal–dual witnesses | Not continuous-market prices |
+| Continuous lognormal model, `(Y-X-0.04)^+`, 32×32 bins | Rationally checked conservative outer interval `[0.030885530, 0.098626158]` | Endpoints are not known continuous MOT extrema |
+| Continuous Bachelier model, `(Y-X-0.04)^+`, 16×16 bins | Outer interval approximately `[0.021596, 0.105272]` | Not a live option quotation |
+| Tang et al. relaxed entropy formulation | Independent Algorithm 1 implementation and exploratory sparse full-Newton comparison | Not an author-code reproduction or 800-state performance replication |
+| Regression suite | 335 tests passed in the v0.16 baseline; v1.0 repeats them | Passing code tests does not replace an external proof review |
 
-- `paper/`: consolidated technical report
-- `portfolio/`: two-page research summary, CV entry and interview preparation
-- `src/mot_finance/`: solvers, financial models and rational verification
-- `tests/`, `experiments/`, `results/`: reproducibility and benchmarks
-- `REPRODUCE.md`: exact commands and verification instructions
+The underlying exact rational certificate files, experimental CSVs and figures are retained in `results/`.
 
-The full v1.0 source-and-artifact upload is being staged from the tested local release archive; README links to its PDF and source files will become active after that upload.
+## Methodological contribution
 
-## Attribution and limitations
+This is an **independent reproduction, verification and comparative implementation** of established financial-mathematics methods. The principal value is integrating: (i) finite pricing–hedging duality; (ii) matrix-free and alternating Sinkhorn–Newton numerical methods; (iii) relaxations that preserve projections of every admissible continuous martingale; and (iv) a standalone rational-arithmetic certificate checker that does not trust floating optimisation termination.
 
-The project builds on established work including Beiglböck–Henry-Labordère–Penkner (2013), Guo–Obłój (2019), De March (2018) and Tang et al. (2026). The project has not undergone independent mathematical peer review. The floating-point solver is not itself a formal numerical certificate, and the outer bounds do not claim to identify continuous MOT extrema.
+The project also documents important negative findings: aggressive Hessian sparsification can stall, eliminating lifted variables may increase sparse matrix fill-in, and tighter LP relaxations often increase runtime while yielding only modest price-interval improvements.
 
-**Visibility:** private pending owner review. No open-source licence has been selected.
+## Quick start
+
+**Requirements:** Python 3.11 or newer recommended, with NumPy, SciPy, Matplotlib and pytest. The package currently declares support for Python 3.10+; the v1.0 machine-tested environment is recorded in `ENVIRONMENT_TESTED.json`. This repository includes precomputed results, so figures can be inspected without rerunning the expensive experiments.
+
+```bash
+python -m venv .venv
+# Linux / macOS: source .venv/bin/activate
+# Windows PowerShell: .\.venv\Scripts\Activate.ps1
+python -m pip install -e '.[dev]'
+python -m pytest -q
+python -O -S scripts/verify_week16_certificates.py
+```
+
+For fair local performance comparisons use one BLAS thread (`OPENBLAS_NUM_THREADS=1` on Linux/macOS, `$env:OPENBLAS_NUM_THREADS='1'` in PowerShell) **before** running Python. Full reproducibility and time-consuming rational checks are documented in [REPRODUCE.md](REPRODUCE.md).
+
+## Repository map
+
+| Path | Contents |
+|---|---|
+| `paper/portfolio_research_report_v1_0.pdf` | 28-page consolidated mathematical and computational report |
+| `portfolio/` | Two-page brief, CV entry, interview prompts and presentation notes |
+| `src/mot_finance/` | Solvers, pricing models, relaxed LPs and exact-arithmetic modules |
+| `tests/` | Original unit, numerical and adversarial certificate tests |
+| `scripts/verify_week*_certificates.py` | Independent exact-fraction certificate verifiers, standard-library-only under `python -O -S` |
+| `experiments/` | Reproduction of research figures and benchmark datasets |
+| `results/` | Retained certificate manifests, CSV results and figures |
+| `docs/HISTORICAL_RELEASE_LOG.md` | Full development log, preserved for provenance but not needed for a first reading |
+
+## Scientific boundaries and attribution
+
+The foundational martingale duality, relaxed MOT convergence, entropic Newton methods and sparse Sinkhorn–Newton algorithms are established in the literature; see Beiglböck–Henry-Labordère–Penkner (2013), Guo–Obłój (2019), De March (2018), and Tang et al. (2026). The complete bibliography and distinctions among the mathematical formulations appear in the report.
+
+All experiments are synthetic. Exact-rational checks substantiate the stated finite-dimensional dual inequalities, **conditional on the mathematical derivations and verifier correctness**; they are not formally verified by an independent proof assistant and have not undergone external review. No claim is made to reproduce the authors' 800-state Tang benchmark. The project has not been peer reviewed or submitted for publication.
+
+**Publishing note:** No open-source licence has been selected by the project owner. The repository should remain private until the author approves the name/attribution details, licensing terms, and any disclosure requirements for AI-assisted development or coursework use. Do not interpret the absence of a licence as permission to redistribute.

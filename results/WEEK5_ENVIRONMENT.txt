@@ -1,0 +1,6 @@
+Week 5 release prepared 2026-11-12.
+Reproduce: OPENBLAS_NUM_THREADS=1 PYTHONPATH=src python -m pytest -q
+Reproduce: OPENBLAS_NUM_THREADS=1 PYTHONPATH=src python experiments/05_model_pricing.py
+Financial model: zero carry r=q=0; CRR approximation to GBM and corrected two-step Heston-inspired scenario tree.
+Finite LPs: HiGHS with primal and dual tolerance 1e-10 to handle small CRR tails. Independent checks included.
+All plots and data in results/. Iteration times are hardware-dependent.
